@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OJT Daily Log</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-soft: #f1f5f9;
+      --border-subtle: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.12);
+      --accent-strong: rgba(14, 165, 233, 0.25);
+      --accent-text: #0369a1;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --danger: #dc2626;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.08);
+      --shadow-glow: 0 0 0 1px rgba(14, 165, 233, 0.15);
+      --blur: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 50%, #f8fafc 100%);
+      color: var(--text-primary);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+      gap: 24px;
+      position: relative;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 16px 12px 28px;
+      }
+
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 22px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -80%;
+      background: radial-gradient(
+        circle at top left,
+        rgba(14, 165, 233, 0.08),
+        transparent 60%
+      );
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border-radius: var(--radius-pill);
+      padding: 4px 9px 4px 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.3);
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-width: 380px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .pill strong {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--text-muted);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px 16px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 768px) {
+      form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease,
+        background 0.15s ease, transform 0.06s ease;
+      resize: vertical;
+      min-height: 38px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    textarea {
+      min-height: 90px;
+      line-height: 1.5;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+      transform: translateY(-0.5px);
+    }
+
+    .small-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .small-row > * {
+      flex: 1;
+    }
+
+    .helper {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+
+    .save-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.4);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.16s ease, box-shadow 0.16s ease,
+        transform 0.06s ease, border-color 0.18s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #0ea5e9, #0284c7);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35);
+      border: 1px solid rgba(14, 165, 233, 0.5);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+      color: var(--text-primary);
+      transform: translateY(-0.5px);
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.08);
+      color: #b91c1c;
+      border: 1px solid rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-danger:hover {
+      background: rgba(220, 38, 38, 0.15);
+      transform: translateY(-0.5px);
+    }
+
+    .status-label {
+      font-size: 0.72rem;
+      border-radius: 999px;
+      padding: 2px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      background: var(--bg-soft);
+    }
+
+    .logs-card {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 22px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logs-card::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(14, 165, 233, 0.06), transparent 60%),
+        radial-gradient(circle at 90% 20%, rgba(14, 165, 233, 0.08), transparent 65%);
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .logs-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .logs-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .logs-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logs-title span {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--accent-text);
+    }
+
+    .logs-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .filter-pill {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: default;
+    }
+
+    .filter-select {
+      min-width: 130px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      outline: none;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+        linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 14px) 11px,
+        calc(100% - 9px) 11px;
+      background-size:
+        5px 5px,
+        5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 26px;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+    }
+
+    .logs-list {
+      margin-top: 12px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-subtle);
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-subtle) transparent;
+    }
+
+    .logs-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .logs-list::-webkit-scrollbar-track {
+      background: var(--bg-soft);
+      border-radius: 999px;
+    }
+
+    .logs-list::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .log-empty {
+      padding: 20px 6px 8px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .log-empty span {
+      color: var(--accent-text);
+      font-weight: 500;
+    }
+
+    .log-entry {
+      border-radius: 16px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 11px 12px 10px;
+      margin-bottom: 9px;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      transition: border-color 0.16s ease, transform 0.06s ease,
+        box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .log-entry::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at top left,
+        rgba(14, 165, 233, 0.06),
+        transparent 60%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .log-entry:hover {
+      transform: translateY(-1px);
+      border-color: rgba(14, 165, 233, 0.4);
+      box-shadow: var(--shadow-soft);
+      background: var(--bg-elevated);
+    }
+
+    .log-entry:hover::before {
+      opacity: 1;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .log-date {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .log-date-badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .log-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .log-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .log-meta-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--text-muted);
+    }
+
+    .log-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .log-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s ease, border-color 0.15s ease,
+        transform 0.08s ease, color 0.15s ease;
+      font-size: 0.78rem;
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-soft);
+      border-color: var(--text-muted);
+      color: var(--text-primary);
+      transform: translateY(-0.5px);
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: var(--text-primary);
+      background: var(--bg-soft);
+    }
+
+    .badge-soft {
+      border-color: rgba(14, 165, 233, 0.4);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .badge-ot {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.1);
+      color: #b45309;
+    }
+
+    .totals-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+    }
+
+    .totals-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .totals-item strong {
+      color: var(--accent-text);
+    }
+
+    .totals-item.ot strong {
+      color: #b45309;
+    }
+
+    .hours-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .hours-preview span {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .hours-preview .ot-preview {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #b45309;
+    }
+
+    .danger-text {
+      color: #b91c1c;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <div class="card-inner">
+        <header>
+          <div class="title-group">
+            <h1>
+              OJT Daily Log
+              <span class="tag">
+                <span class="tag-dot"></span>
+                Today · Staying consistent
+              </span>
+            </h1>
+            <p class="subtitle">
+              Log your OJT date and time. 8 AM – 5 PM is regular; after 5 PM counts as OT.
+            </p>
+          </div>
+          <div class="status-label" id="todayLabel">
+            Today · <span id="todayPretty"></span>
+          </div>
+        </header>
+
+        <div class="meta-row">
+          <span class="pill">
+            <span class="pill-dot"></span>
+            <strong>OJT Logbook</strong>
+          </span>
+          <span class="pill">
+            <span class="pill-dot"></span>
+            <span id="logCountLabel">0 entries saved</span>
+          </span>
+          <span class="pill">
+            <span class="pill-dot"></span>
+            Auto-saved locally in this browser
+          </span>
+        </div>
+
+        <form id="logForm">
+          <div class="form-field">
+            <label for="logDate">Date</label>
+            <input type="date" id="logDate" required />
+          </div>
+
+          <div class="form-field">
+            <label for="timeIn">Time In</label>
+            <input type="time" id="timeIn" value="08:00" />
+            <div class="helper">Schedule: 8 AM – 5 PM · Beyond 5 PM = OT</div>
+          </div>
+
+          <div class="form-field">
+            <label for="timeOut">Time Out</label>
+            <input type="time" id="timeOut" value="17:00" />
+            <div class="hours-preview" id="hoursPreview">
+              <span>Regular: 9 hrs</span>
+              <span class="ot-preview">OT: 0 hrs</span>
+              <span>Total: 9 hrs</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <div class="save-hint">
+              <span class="save-dot"></span>
+              <span>Entries are saved only on this device. Export if you need a backup.</span>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn-secondary" id="clearFormBtn">
+                Clear form
+              </button>
+              <button type="submit" class="btn-primary">
+                Save entry
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="logs-card">
+      <div class="logs-inner">
+        <div class="logs-header">
+          <div class="logs-title-block">
+            <div class="logs-title">
+              Log History
+              <span id="logsSummaryBadge" class="badge-soft">
+                0 total hours
+              </span>
+            </div>
+            <p class="logs-subtitle">
+              Your date and time entries with regular and OT hours.
+            </p>
+          </div>
+          <div class="filters">
+            <span class="filter-pill">
+              View:
+              <select id="filterView" class="filter-select">
+                <option value="all">All entries</option>
+                <option value="recent7">Last 7 days</option>
+                <option value="recent30">Last 30 days</option>
+              </select>
+            </span>
+            <button type="button" class="btn-secondary" id="exportBtn">
+              Export as text
+            </button>
+            <button type="button" class="btn-danger" id="clearAllBtn">
+              Clear all
+            </button>
+          </div>
+        </div>
+
+        <div class="logs-list" id="logsList">
+          <div class="log-empty">
+            No entries yet. <span>Save your first OJT log on the left.</span>
+          </div>
+        </div>
+
+        <div class="totals-row" id="totalsRow" style="display: none;">
+          <div class="totals-item">
+            <strong>Total Regular:</strong> <span id="totalRegular">0</span> hrs
+          </div>
+          <div class="totals-item ot">
+            <strong>Total OT:</strong> <span id="totalOT">0</span> hrs
+          </div>
+          <div class="totals-item">
+            <strong>Grand Total:</strong> <span id="totalAll">0</span> hrs
+          </div>
+        </div>
+
+        <div class="log-footer" style="margin-top: 10px;">
+          <span>Tip: Bookmark this page and keep it open during your shift.</span>
+          <span class="badge">Local only · No server</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ojtDailyLogs_v2";
+      const REGULAR_END = 17; // 5 PM
+      const REGULAR_START = 8;  // 8 AM
+      const REGULAR_HOURS_PER_DAY = 9;
+
+      /** @typedef {{
+       *  id: string;
+       *  date: string;
+       *  timeIn?: string;
+       *  timeOut?: string;
+       *  regularHours?: number;
+       *  otHours?: number;
+       *  totalHours?: number;
+       *  hours?: number;
+       *  createdAt: string;
+       *  updatedAt: string;
+       * }} OJTEntry
+       */
+
+      /** @type {HTMLFormElement | null} */
+      const form = document.getElementById("logForm");
+      const logDate = document.getElementById("logDate");
+      const timeIn = document.getElementById("timeIn");
+      const timeOut = document.getElementById("timeOut");
+      const hoursPreview = document.getElementById("hoursPreview");
+      const totalsRow = document.getElementById("totalsRow");
+      const totalRegularEl = document.getElementById("totalRegular");
+      const totalOTEl = document.getElementById("totalOT");
+      const totalAllEl = document.getElementById("totalAll");
+      const logsList = document.getElementById("logsList");
+      const filterView = document.getElementById("filterView");
+      const clearFormBtn = document.getElementById("clearFormBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      const logCountLabel = document.getElementById("logCountLabel");
+      const logsSummaryBadge = document.getElementById("logsSummaryBadge");
+      const todayPretty = document.getElementById("todayPretty");
+
+      let editingId = null;
+      let allEntries = [];
+
+      function formatPrettyDate(dateString) {
+        if (!dateString) return "";
+        const date = new Date(dateString + "T00:00:00");
+        if (isNaN(date.getTime())) return dateString;
+        return date.toLocaleDateString(undefined, {
+          weekday: "short",
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      function setTodayDefaults() {
+        const today = new Date();
+        const isoDate = today.toISOString().slice(0, 10);
+        if (logDate && !logDate.value) {
+          logDate.value = isoDate;
+        }
+        if (timeIn && !timeIn.value) timeIn.value = "08:00";
+        if (timeOut && !timeOut.value) timeOut.value = "17:00";
+        if (todayPretty) {
+          todayPretty.textContent = today.toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+        }
+        updateHoursPreview();
+      }
+
+      function parseTimeToMinutes(timeStr) {
+        if (!timeStr) return 0;
+        const [h, m] = timeStr.split(":").map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function calcHoursFromTimes(inStr, outStr) {
+        const inM = parseTimeToMinutes(inStr);
+        const outM = parseTimeToMinutes(outStr);
+        if (outM <= inM) return { regular: 0, ot: 0, total: 0 };
+        const totalM = outM - inM;
+        const totalH = totalM / 60;
+        const regStartM = REGULAR_START * 60;
+        const regEndM = REGULAR_END * 60;
+        const regStart = Math.max(inM, regStartM);
+        const regEnd = Math.min(outM, regEndM);
+        const regularM = Math.max(0, regEnd - regStart);
+        const regularH = regularM / 60;
+        const otH = Math.max(0, totalH - regularH);
+        return {
+          regular: Math.round(regularH * 100) / 100,
+          ot: Math.round(otH * 100) / 100,
+          total: Math.round(totalH * 100) / 100,
+        };
+      }
+
+      function updateHoursPreview() {
+        if (!hoursPreview || !timeIn || !timeOut) return;
+        const { regular, ot, total } = calcHoursFromTimes(timeIn.value, timeOut.value);
+        hoursPreview.innerHTML = `
+          <span>Regular: ${formatHrs(regular)} hrs</span>
+          <span class="ot-preview">OT: ${formatHrs(ot)} hrs</span>
+          <span>Total: ${formatHrs(total)} hrs</span>
+        `;
+      }
+
+      function formatHrs(n) {
+        if (typeof n !== "number" || Number.isNaN(n)) return "0";
+        return n.toFixed(2).replace(/\.00$/, "");
+      }
+
+      function loadEntries() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            raw = localStorage.getItem("ojtDailyLogs_v1");
+            if (raw) {
+              const v1 = JSON.parse(raw);
+              if (Array.isArray(v1)) {
+                const migrated = v1.map((e) => {
+                  const h = typeof e.hours === "number" ? e.hours : 0;
+                  return {
+                    ...e,
+                    totalHours: h,
+                    regularHours: Math.min(h, REGULAR_HOURS_PER_DAY),
+                    otHours: Math.max(0, h - REGULAR_HOURS_PER_DAY),
+                  };
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+                return migrated;
+              }
+            }
+            return [];
+          }
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed;
+        } catch (e) {
+          console.warn("Failed to load logs", e);
+          return [];
+        }
+      }
+
+      function saveEntries(entries) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        } catch (e) {
+          alert(
+            "Unable to save logs. Your browser may be blocking local storage or it is full."
+          );
+        }
+      }
+
+      function getEntryHours(entry) {
+        const total = typeof entry.totalHours === "number" ? entry.totalHours
+          : typeof entry.hours === "number" ? entry.hours : 0;
+        const reg = typeof entry.regularHours === "number" ? entry.regularHours
+          : Math.min(total, REGULAR_HOURS_PER_DAY);
+        const ot = typeof entry.otHours === "number" ? entry.otHours
+          : Math.max(0, total - REGULAR_HOURS_PER_DAY);
+        return { total, regular: reg, ot };
+      }
+
+      function updateStats(entries) {
+        const count = entries.length;
+        let sumTotal = 0, sumReg = 0, sumOT = 0;
+        entries.forEach((e) => {
+          const h = getEntryHours(e);
+          sumTotal += h.total;
+          sumReg += h.regular;
+          sumOT += h.ot;
+        });
+
+        if (logCountLabel) {
+          logCountLabel.textContent =
+            count === 1 ? "1 entry saved" : count + " entries saved";
+        }
+
+        if (logsSummaryBadge) {
+          logsSummaryBadge.textContent =
+            (count || 0) + " entries · " + formatHrs(sumTotal) + " hrs total";
+        }
+
+        if (totalsRow && totalRegularEl && totalOTEl && totalAllEl) {
+          if (count > 0) {
+            totalsRow.style.display = "flex";
+            totalRegularEl.textContent = formatHrs(sumReg);
+            totalOTEl.textContent = formatHrs(sumOT);
+            totalAllEl.textContent = formatHrs(sumTotal);
+          } else {
+            totalsRow.style.display = "none";
+          }
+        }
+      }
+
+      function applyFilter(entries) {
+        const value = filterView ? filterView.value : "all";
+        if (value === "all") return entries;
+
+        const today = new Date();
+        let days = 0;
+        if (value === "recent7") days = 7;
+        if (value === "recent30") days = 30;
+        if (!days) return entries;
+
+        const cutoff = new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate() - days
+        );
+        return entries.filter((entry) => {
+          const d = new Date(entry.date + "T00:00:00");
+          if (isNaN(d.getTime())) return true;
+          return d >= cutoff;
+        });
+      }
+
+      function renderEntries() {
+        if (!logsList) return;
+
+        logsList.innerHTML = "";
+        const filtered = applyFilter(allEntries);
+
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "log-empty";
+          empty.innerHTML =
+            'No entries for this view. <span>Adjust the filter or add a new OJT log.</span>';
+          logsList.appendChild(empty);
+          updateStats(allEntries);
+          return;
+        }
+
+        filtered
+          .slice()
+          .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+          .forEach((entry) => {
+            const wrapper = document.createElement("article");
+            wrapper.className = "log-entry fade-in";
+            wrapper.dataset.id = entry.id;
+
+            const created = new Date(entry.createdAt);
+            const updated = new Date(entry.updatedAt);
+            const changed = updated.getTime() - created.getTime() > 60 * 1000;
+
+            wrapper.innerHTML = `
+              <div class="log-header">
+                <div class="log-date">
+                  ${formatPrettyDate(entry.date) || "No date"}
+                  <span class="log-date-badge">${
+                    entry.date || "No date"
+                  }</span>
+                </div>
+                <div class="log-meta">
+                  ${
+                    (() => {
+                      const h = getEntryHours(entry);
+                      if (h.total <= 0) return "";
+                      let html = `<span class="log-meta-item">
+                        <span class="log-meta-dot"></span>
+                        Reg: ${formatHrs(h.regular)} hrs
+                      </span>`;
+                      if (h.ot > 0) {
+                        html += `<span class="log-meta-item badge-ot">
+                          <span class="log-meta-dot"></span>
+                          OT: ${formatHrs(h.ot)} hrs
+                        </span>`;
+                      }
+                      html += `<span class="log-meta-item">
+                        <span class="log-meta-dot"></span>
+                        Total: ${formatHrs(h.total)} hrs
+                      </span>`;
+                      return html;
+                    })()
+                  }
+                </div>
+              </div>
+              <div class="log-footer">
+                <div>
+                  <span>Saved ${
+                    created.toLocaleString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }) || ""
+                  }</span>
+                  ${
+                    changed
+                      ? `<span> · Updated ${updated.toLocaleTimeString(
+                          undefined,
+                          { hour: "2-digit", minute: "2-digit" }
+                        )}</span>`
+                      : ""
+                  }
+                </div>
+                <div class="log-footer-right">
+                  <div class="log-actions">
+                    <button type="button" class="btn-icon" data-action="edit" title="Edit entry">
+                      ✎
+                    </button>
+                    <button type="button" class="btn-icon" data-action="delete" title="Delete entry">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+
+            logsList.appendChild(wrapper);
+          });
+
+        updateStats(allEntries);
+      }
+
+      function escapeHtml(text) {
+        if (!text) return "";
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function escapeAndFormat(text) {
+        return escapeHtml(text).replace(/\n/g, "<br>");
+      }
+
+      function formatMood(mood) {
+        switch (mood) {
+          case "great":
+            return "Great · very productive";
+          case "good":
+            return "Good · learned something";
+          case "okay":
+            return "Okay · some challenges";
+          case "tough":
+            return "Tough · needs follow‑up";
+          default:
+            return mood;
+        }
+      }
+
+      function clearForm() {
+        if (!form) return;
+        form.reset();
+        if (timeIn) timeIn.value = "08:00";
+        if (timeOut) timeOut.value = "17:00";
+        setTodayDefaults();
+        editingId = null;
+        const btn = form.querySelector("button[type='submit']");
+        if (btn) btn.textContent = "Save entry";
+      }
+
+      function handleSubmit(event) {
+        event.preventDefault();
+        if (!form) return;
+
+        const entryDate = logDate.value;
+        if (!entryDate) {
+          alert("Please select a date.");
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
+        const { regular, ot, total } = calcHoursFromTimes(
+          timeIn ? timeIn.value : "",
+          timeOut ? timeOut.value : ""
+        );
+
+        if (editingId) {
+          const index = allEntries.findIndex((e) => e.id === editingId);
+          if (index !== -1) {
+            allEntries[index] = {
+              ...allEntries[index],
+              date: entryDate,
+              timeIn: timeIn ? timeIn.value : undefined,
+              timeOut: timeOut ? timeOut.value : undefined,
+              regularHours: regular,
+              otHours: ot,
+              totalHours: total,
+              updatedAt: nowIso,
+            };
+          }
+        } else {
+          const newEntry = {
+            id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+            date: entryDate,
+            timeIn: timeIn ? timeIn.value : undefined,
+            timeOut: timeOut ? timeOut.value : undefined,
+            regularHours: regular,
+            otHours: ot,
+            totalHours: total,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          };
+          allEntries.push(newEntry);
+        }
+
+        saveEntries(allEntries);
+        renderEntries();
+        clearForm();
+      }
+
+      function handleLogsClick(event) {
+        if (!logsList) return;
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+
+        const action = target.dataset.action;
+        if (!action) return;
+
+        const entryEl = target.closest(".log-entry");
+        if (!entryEl) return;
+
+        const id = entryEl.dataset.id;
+        if (!id) return;
+
+        if (action === "delete") {
+          const confirmDelete = confirm(
+            "Delete this entry permanently? This cannot be undone."
+          );
+          if (!confirmDelete) return;
+          allEntries = allEntries.filter((e) => e.id !== id);
+          saveEntries(allEntries);
+          renderEntries();
+          return;
+        }
+
+        if (action === "edit") {
+          const entry = allEntries.find((e) => e.id === id);
+          if (!entry) return;
+
+          editingId = id;
+          logDate.value = entry.date || "";
+          if (timeIn) timeIn.value = entry.timeIn || "08:00";
+          if (timeOut) {
+            if (entry.timeOut) {
+              timeOut.value = entry.timeOut;
+            } else {
+              const h = getEntryHours(entry).total;
+              const baseM = parseTimeToMinutes(entry.timeIn || "08:00");
+              const outM = baseM + Math.round(h * 60);
+              const outH = Math.floor(outM / 60) % 24;
+              const outMin = outM % 60;
+              timeOut.value =
+                String(outH).padStart(2, "0") + ":" + String(outMin).padStart(2, "0");
+            }
+          }
+          const submitBtn = form.querySelector("button[type='submit']");
+          if (submitBtn) {
+            submitBtn.textContent = "Update entry";
+          }
+
+          if (logDate) logDate.focus();
+          return;
+        }
+      }
+
+      function handleClearAll() {
+        if (!allEntries.length) {
+          alert("There are no entries to clear.");
+          return;
+        }
+
+        const confirmed = confirm(
+          "This will permanently remove all saved OJT logs from this browser. You cannot undo this. Continue?"
+        );
+        if (!confirmed) return;
+
+        allEntries = [];
+        saveEntries(allEntries);
+        renderEntries();
+      }
+
+      function handleExport() {
+        if (!allEntries.length) {
+          alert("No entries to export yet.");
+          return;
+        }
+
+        const lines = [];
+        lines.push("OJT DAILY LOG");
+        lines.push("==============================");
+        lines.push("");
+
+        const sorted = allEntries
+          .slice()
+          .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+
+        sorted.forEach((entry, index) => {
+          const h = getEntryHours(entry);
+          lines.push(`Entry ${index + 1}`);
+          lines.push("------------------------------");
+          lines.push(`Date       : ${entry.date || "n/a"}`);
+          if (entry.timeIn || entry.timeOut) {
+            lines.push(`Time In    : ${entry.timeIn || "n/a"}`);
+            lines.push(`Time Out   : ${entry.timeOut || "n/a"}`);
+          }
+          if (h.total > 0) {
+            lines.push(`Regular    : ${formatHrs(h.regular)} hrs`);
+            if (h.ot > 0) lines.push(`OT         : ${formatHrs(h.ot)} hrs`);
+            lines.push(`Total      : ${formatHrs(h.total)} hrs`);
+          }
+          lines.push("");
+          lines.push("");
+        });
+
+        const blob = new Blob([lines.join("\n")], {
+          type: "text/plain;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        const today = new Date().toISOString().slice(0, 10);
+        a.download = "ojt-daily-logs-" + today + ".txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function setupEvents() {
+        if (form) form.addEventListener("submit", handleSubmit);
+        if (logsList)
+          logsList.addEventListener("click", handleLogsClick, false);
+        if (clearFormBtn)
+          clearFormBtn.addEventListener("click", clearForm, false);
+        if (clearAllBtn)
+          clearAllBtn.addEventListener("click", handleClearAll, false);
+        if (exportBtn)
+          exportBtn.addEventListener("click", handleExport, false);
+        if (filterView)
+          filterView.addEventListener("change", renderEntries, false);
+        if (timeIn) timeIn.addEventListener("input", updateHoursPreview);
+        if (timeOut) timeOut.addEventListener("input", updateHoursPreview);
+      }
+
+      function init() {
+        setTodayDefaults();
+        allEntries = loadEntries();
+        setupEvents();
+        renderEntries();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
